@@ -12,3 +12,4 @@ Proyecto creado con Lovable y desplegado en Vercel, con backend en Supabase.
 
     npm i
     npm run dev
+Prueba de staging
