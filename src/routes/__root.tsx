@@ -20,7 +20,7 @@ export const Route = createRootRoute({
           '@context': 'https://schema.org',
           '@type': 'Organization',
           name: 'Red Violeta Ciberprevención',
-          url: 'https://redvioletaciberprevencion.es',
+          url: 'https://www.redvioletaciberprevencion.es',
           sameAs: [
             'https://www.instagram.com/redvioletaciber/',
             'https://www.facebook.com/redvioletaciberprevencion',

@@ -17,7 +17,7 @@ const NAV = [
   { to: "/sobre-nosotros", label: "Sobre Nosotros" },
   { to: "/servicios", label: "Servicios" },
   { to: "/colegios", label: "Colegios" },
-  { to: "/#talleres-informacion", hash: "talleres-informacion", label: "Talleres e Informacion" },
+  { to: "/#talleres-informacion", hash: "talleres-informacion", label: "Talleres e Información" },
   { to: "/agentes", label: "Agentes 24/7" },
   { to: "/acceso", label: "Acceso alumnado" },
   { to: "/contacto", label: "Contactar" },

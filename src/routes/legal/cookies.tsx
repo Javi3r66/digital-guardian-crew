@@ -16,8 +16,7 @@ export const Route = createFileRoute("/legal/cookies")({
         content: "Uso de cookies en Red Violeta Ciberprevención.",
       },
       { property: "og:type", content: "website" },
-      { property: "og:image", content: "https://redvioletaciberprevencion.es/og-image.jpg" },
-      { rel: "canonical", href: "https://www.redvioletaciberprevencion.es/legal/cookies" },
+      { property: "og:image", content: "https://www.redvioletaciberprevencion.es/og-image.jpg" },
       { property: "og:site_name", content: "Red Violeta Ciberprevención" },
       { name: "twitter:card", content: "summary" },
     ],
@@ -39,7 +38,7 @@ function Cookies() {
           Plataforma. No requieren consentimiento.
         </li>
         <li>
-          <strong>Preferencias:</strong> recuernan ajustes del usuario (p. ej. tema o idioma) en el
+          <strong>Preferencias:</strong> recuerdan ajustes del usuario (p. ej. tema o idioma) en el
           dispositivo.
         </li>
         <li>

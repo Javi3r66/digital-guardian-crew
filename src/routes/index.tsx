@@ -33,8 +33,7 @@ export const Route = createFileRoute("/")({
           "Plataforma de prevención y orientación frente al ciberacoso, con agentes de inteligencia artificial especializados.",
       },
       { property: "og:type", content: "website" },
-      { property: "og:image", content: "https://redvioletaciberprevencion.es/og-image.jpg" },
-      { rel: "canonical", href: "https://www.redvioletaciberprevencion.es/" },
+      { property: "og:image", content: "https://www.redvioletaciberprevencion.es/og-image.jpg" },
       { property: "og:site_name", content: "Red Violeta Ciberprevención" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -45,17 +44,17 @@ export const Route = createFileRoute("/")({
 const PROBLEMS = [
   {
     icon: EyeOff,
-    title: "Red Violeta Ciberprevención | Prevención del ciberacoso",
+    title: "Controles parentales insuficientes",
     text: "Los controles parentales no funcionan y las familias no saben a quién acudir. Se necesita una respuesta empática, rápida y profesional.",
   },
   {
     icon: Clock,
-    title: "Red Violeta Ciberprevención | Prevención del ciberacoso",
+    title: "Respuesta lenta de las líneas de ayuda",
     text: "Las líneas de ayuda tradicionales están colapsadas. Los menores esperan semanas para una respuesta y los adultos encuentran desconocimiento generalizado.",
   },
   {
     icon: HeartCrack,
-    title: "Red Violeta Ciberprevención | Prevención del ciberacoso",
+    title: "Aislamiento y vergüenza",
     text: "El aislamiento, la vergüenza y el miedo son constantes. Necesitan apoyo inmediato, empático y especializado.",
   },
 ];
@@ -64,25 +63,25 @@ const PILLARS = [
   {
     tag: "Técnico",
     icon: ShieldCheck,
-    title: "Red Violeta Ciberprevención | Prevención del ciberacoso",
+    title: "AURA · Apoyo técnico",
     text: "AURA, nuestro sistema de IA, te orienta paso a paso para proteger tus cuentas, preservar pruebas y conocer tu situación con el test orientativo de vulnerabilidad digital.",
   },
   {
     tag: "Emocional",
     icon: HeartPulse,
-    title: "Red Violeta Ciberprevención | Prevención del ciberacoso",
+    title: "CALMA · Apoyo emocional",
     text: "CALMA, nuestro sistema de IA, ofrece apoyo emocional inicial y psicoeducación para el menor y su familia, y deriva a profesionales cualificados cuando es necesario.",
   },
   {
     tag: "Social",
     icon: Users,
-    title: "Red Violeta Ciberprevención | Prevención del ciberacoso",
+    title: "PUENTE · Coordinación social",
     text: "PUENTE te orienta para activar el protocolo del centro educativo y conocer los recursos sociales y públicos disponibles en tu situación.",
   },
   {
     tag: "Legal",
     icon: Scale,
-    title: "Red Violeta Ciberprevención | Prevención del ciberacoso",
+    title: "LEX · Orientación jurídica",
     text: "LEX te ofrece información jurídica general sobre tus derechos y opciones conforme a la normativa española vigente.",
   },
 ];
