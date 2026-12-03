@@ -109,7 +109,7 @@ function useCountUp(target: number, active: boolean, duration = 900) {
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
   }, [target, active, duration]);
-  return active ? current : 0;
+  return active ? current : target;
 }
 
 function StatItem({ stat, animate }: { stat: Stat; animate: boolean }) {

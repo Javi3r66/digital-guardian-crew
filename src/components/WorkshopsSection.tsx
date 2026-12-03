@@ -113,7 +113,7 @@ export function WorkshopsSection() {
               onClick={() => setModalOpen(true)}
               className="inline-flex items-center gap-2 rounded-xl bg-primary-foreground px-6 py-3 text-sm font-semibold text-primary transition-transform hover:opacity-90 active:scale-95"
             >
-              Solicitar Informacion <ArrowRight className="size-4" />
+              Solicitar información <ArrowRight className="size-4" />
             </button>
            <button
   type="button"
