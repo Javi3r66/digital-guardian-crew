@@ -31,7 +31,7 @@ export function EmergencyBar() {
         type="button"
         onClick={salirRapido}
         aria-label="Salir rápido de esta web"
-        className="fixed left-1/2 top-3 z-50 -translate-x-1/2 rounded-full border border-border bg-background/95 px-3 py-2 text-xs font-semibold text-foreground shadow-sm md:left-auto md:right-3 md:translate-x-0"
+        className="fixed bottom-3 right-3 z-50 rounded-full border border-border bg-background/95 px-3 py-2 text-xs font-semibold text-foreground shadow-sm md:bottom-auto md:top-3"
       >
         Salir rápido
       </button>
