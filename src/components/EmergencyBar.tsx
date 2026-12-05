@@ -52,6 +52,10 @@ export function EmergencyBar() {
             <li className="text-[11px] text-muted-foreground">
               Si hay peligro inmediato, llama al 112. Esta web no sustituye a la ayuda profesional.
             </li>
+            <li className="border-t border-border pt-2 text-[11px] text-muted-foreground">
+              <strong>Salir rápido</strong> te lleva a otra web; también puedes pulsar <strong>Esc</strong>.
+              No borra el historial del navegador. Para más privacidad, usa una ventana de incógnito.
+            </li>
           </ul>
         )}
         <button
