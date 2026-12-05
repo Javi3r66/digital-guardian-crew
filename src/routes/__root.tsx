@@ -2,6 +2,7 @@ import { createRootRoute, HeadContent, Scripts, Outlet, useRouterState } from '@
 import appCss from '../styles.css?url'
 import { SiteHeader } from '../components/SiteHeader'
 import { SiteFooter } from '../components/SiteFooter'
+import { EmergencyBar } from '../components/EmergencyBar'
 
 export const Route = createRootRoute({
   head: () => ({
@@ -47,6 +48,7 @@ function RootComponent() {
         <SiteHeader />
         <Outlet />
         <SiteFooter />
+        <EmergencyBar />
         <Scripts />
       </body>
     </html>
