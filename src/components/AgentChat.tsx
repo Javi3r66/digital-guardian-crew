@@ -21,7 +21,7 @@ export function AgentChat({ agentId, centroCodigo = null }: { agentId: AgentId; 
   const { messages, sendMessage, status, error } = useChat({
     id: agentId,
     transport: new DefaultChatTransport({
-      api: "https://gsjgylomutnburmrzmmd.supabase.co/functions/v1/chat",
+           api: `${import.meta.env['VITE_SUPABASE_URL']}/functions/v1/chat`,
       headers: {
         apikey: import.meta.env.VITE_SUPABASE_ANON_KEY,
         Authorization: `Bearer ${import.meta.env.VITE_SUPABASE_ANON_KEY}`,
