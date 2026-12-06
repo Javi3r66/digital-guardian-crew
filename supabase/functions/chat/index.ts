@@ -10,6 +10,7 @@ const MAX_MESSAGES_PER_CENTER_PER_DAY = 40;
 const DAILY_SAFETY_LIMIT = Number(Deno.env.get("DAILY_SAFETY_LIMIT") ?? "900");
 // Capa de proveedor de IA (ver proveedor-ia.ts y su prueba).
 import { llamarConRespaldo, type Proveedor } from "./proveedor-ia.ts";
+import { codigoCentroActivo } from "./centros.ts";
 
 const COMMON = `
 Eres un sistema de inteligencia artificial de la Red Violeta Ciberprevención, especializado EXCLUSIVAMENTE en prevención, información y orientación inicial frente al ciberacoso en España. NO eres una persona, ni un profesional colegiado (no eres psicólogo, abogado, trabajador social ni sanitario), ni un servicio de emergencias.
@@ -236,6 +237,9 @@ serve(async (req) => {
       Deno.env.get("SB_SECRET_KEY")!,
     );
 
+    // Solo cuenta y avisa para centros existentes y activos (ver centros.ts).
+    const centroValidado = await codigoCentroActivo(supabase, centro);
+
         const ip = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
     const ipHash = await hashIp(ip);
 
@@ -274,8 +278,8 @@ serve(async (req) => {
       return sseResponse(DAILY_LIMIT_RESPONSE, headers);
     }
 
-    if (centro) {
-      const centroCodigoPrevio = String(centro).trim().toUpperCase();
+    if (centroValidado) {
+      const centroCodigoPrevio = centroValidado;
       const { data: centerUsagePrevio } = await supabase
         .from("center_usage")
         .select("total")
@@ -298,9 +302,9 @@ serve(async (req) => {
       total: currentTotal + 1,
       agent_counts: newCounts,
     });
-    if (centro) {
+    if (centroValidado) {
       try {
-        const centroCodigo = String(centro).trim().toUpperCase();
+        const centroCodigo = centroValidado;
         const { data: centerUsage } = await supabase
           .from("center_usage")
           .select("total, agent_counts")
