@@ -1,6 +1,4 @@
 import { useEffect, useRef, useState } from "react";
-import { useChat } from "@ai-sdk/react";
-import { DefaultChatTransport } from "ai";
 import ReactMarkdown from "react-markdown";
 import { Send, ThumbsUp, ThumbsDown, Sparkles, AlertTriangle } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -9,28 +7,46 @@ import { AGENT_MAP, type AgentId } from "@/lib/agents";
 import { cn } from "@/lib/utils";
 import { haptic } from "@/lib/native";
 
+const RVIAPROXY_URL =
+  "https://rvbackendwly4cybx-rviaproxy.functions.fnc.fr-par.scw.cloud/";
 
+type ChatRole = "user" | "assistant";
 
-export function AgentChat({ agentId, centroCodigo = null }: { agentId: AgentId; centroCodigo?: string | null }) {
+interface ChatMessagePart {
+  type: "text";
+  text: string;
+}
+
+interface ChatMessage {
+  id: string;
+  role: ChatRole;
+  parts: ChatMessagePart[];
+}
+
+export function AgentChat({
+  agentId,
+  centroCodigo = null,
+}: {
+  agentId: AgentId;
+  centroCodigo?: string | null;
+}) {
+  void centroCodigo;
   const agent = AGENT_MAP[agentId];
+  const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [input, setInput] = useState("");
+  const [status, setStatus] = useState<"ready" | "submitted" | "error">("ready");
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [feedback, setFeedback] = useState<Record<string, "up" | "down">>({});
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const endRef = useRef<HTMLDivElement>(null);
 
-  const { messages, sendMessage, status, error } = useChat({
-    id: agentId,
-    transport: new DefaultChatTransport({
-           api: `${import.meta.env['VITE_SUPABASE_URL']}/functions/v1/chat`,
-      headers: {
-        apikey: import.meta.env.VITE_SUPABASE_ANON_KEY,
-        Authorization: `Bearer ${import.meta.env.VITE_SUPABASE_ANON_KEY}`,
-      },
-      body: { agent: agentId, centro: centroCodigo },
-    }),
-  });
+  const busy = status === "submitted";
 
-  const busy = status === "submitted" || status === "streaming";
+  useEffect(() => {
+    setMessages([]);
+    setErrorMessage(null);
+    setStatus("ready");
+  }, [agentId]);
 
   useEffect(() => {
     inputRef.current?.focus();
@@ -40,12 +56,80 @@ export function AgentChat({ agentId, centroCodigo = null }: { agentId: AgentId; 
     endRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
   }, [messages, status]);
 
+  async function sendMessageText(text: string) {
+    const cleanText = text.trim();
+    if (!cleanText || busy) return;
+
+    const userMsg: ChatMessage = {
+      id: `u-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+      role: "user",
+      parts: [{ type: "text", text: cleanText }],
+    };
+
+    const nextHistory = [...messages, userMsg];
+    setMessages(nextHistory);
+    setErrorMessage(null);
+    setStatus("submitted");
+
+    const payloadMessages = nextHistory.slice(-12).map((m) => ({
+      role: m.role,
+      content: m.parts
+        .filter((p) => p.type === "text")
+        .map((p) => p.text)
+        .join("")
+        .slice(0, 2000),
+    }));
+
+    try {
+      const response = await fetch(RVIAPROXY_URL, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          agent: agentId,
+          messages: payloadMessages,
+        }),
+      });
+
+      const data = (await response.json().catch(() => ({}))) as {
+        reply?: string;
+        error?: string;
+      };
+
+      if (!response.ok) {
+        throw new Error(data.error || `Error HTTP ${response.status}`);
+      }
+
+      const assistantMsg: ChatMessage = {
+        id: `a-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+        role: "assistant",
+        parts: [
+          {
+            type: "text",
+            text: data.reply || "No se pudo obtener respuesta en este momento.",
+          },
+        ],
+      };
+
+      setMessages((prev) => [...prev, assistantMsg]);
+      setStatus("ready");
+    } catch (err) {
+      setStatus("error");
+      setErrorMessage(
+        err instanceof Error && err.message
+          ? err.message
+          : "No se ha podido contactar con el agente. Vuelve a intentarlo en unos segundos.",
+      );
+    }
+  }
+
   function submit() {
     const text = input.trim();
     if (!text || busy) return;
     void haptic("light");
     setInput("");
-    void sendMessage({ text });
+    void sendMessageText(text);
   }
 
   return (
@@ -74,8 +158,9 @@ export function AgentChat({ agentId, centroCodigo = null }: { agentId: AgentId; 
             {agent.examples.map((ex) => (
               <button
                 key={ex}
+                type="button"
                 onClick={() => {
-                  if (!busy) void sendMessage({ text: ex });
+                  if (!busy) void sendMessageText(ex);
                 }}
                 className="rounded-full border border-border px-3 py-2 text-xs text-muted-foreground transition-transform active:scale-95 active:border-primary active:text-primary"
               >
@@ -114,6 +199,7 @@ export function AgentChat({ agentId, centroCodigo = null }: { agentId: AgentId; 
                       {(["up", "down"] as const).map((v) => (
                         <button
                           key={v}
+                          type="button"
                           aria-label={v === "up" ? "Útil" : "No útil"}
                           onClick={() => {
                             void haptic("light");
@@ -156,11 +242,12 @@ export function AgentChat({ agentId, centroCodigo = null }: { agentId: AgentId; 
           </div>
         )}
 
-        {error && (
+        {status === "error" && (
           <div className="flex items-start gap-2 rounded-xl border border-destructive/40 bg-destructive/5 px-4 py-3 text-sm text-destructive">
             <AlertTriangle className="mt-0.5 size-4 shrink-0" />
             <span>
-              No se ha podido contactar con el agente. Vuelve a intentarlo en unos segundos.
+              {errorMessage ||
+                "No se ha podido contactar con el agente. Vuelve a intentarlo en unos segundos."}
             </span>
           </div>
         )}
@@ -189,7 +276,12 @@ export function AgentChat({ agentId, centroCodigo = null }: { agentId: AgentId; 
             placeholder="Describe la situación sin incluir nombres ni datos personales…"
             className="max-h-32 min-h-11 resize-none"
           />
-          <Button onClick={submit} disabled={busy || !input.trim()} size="icon" className="size-11">
+          <Button
+            onClick={submit}
+            disabled={busy || !input.trim()}
+            size="icon"
+            className="size-11"
+          >
             <Send className="size-4" />
           </Button>
         </div>
