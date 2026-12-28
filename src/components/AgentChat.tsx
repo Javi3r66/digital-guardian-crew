@@ -10,6 +10,8 @@ import { haptic } from "@/lib/native";
 const RVIAPROXY_URL =
   "https://rvbackendwly4cybx-rviaproxy.functions.fnc.fr-par.scw.cloud/";
 
+const REQUEST_TIMEOUT_MS = 30000;
+
 type ChatRole = "user" | "assistant";
 
 interface ChatMessagePart {
@@ -39,26 +41,40 @@ export function AgentChat({
   const [feedback, setFeedback] = useState<Record<string, "up" | "down">>({});
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const endRef = useRef<HTMLDivElement>(null);
+  const abortRef = useRef<AbortController | null>(null);
 
   const busy = status === "submitted";
 
   useEffect(() => {
+    abortRef.current?.abort();
+    abortRef.current = null;
     setMessages([]);
     setErrorMessage(null);
     setStatus("ready");
+    inputRef.current?.focus();
   }, [agentId]);
 
   useEffect(() => {
-    inputRef.current?.focus();
-  }, [agentId, status]);
+    return () => {
+      abortRef.current?.abort();
+      abortRef.current = null;
+    };
+  }, []);
 
   useEffect(() => {
-    endRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
-  }, [messages, status]);
+    endRef.current?.scrollIntoView({ behavior: "auto", block: "nearest" });
+  }, [messages.length, status]);
 
   async function sendMessageText(text: string) {
     const cleanText = text.trim();
     if (!cleanText || busy) return;
+
+    abortRef.current?.abort();
+    const controller = new AbortController();
+    abortRef.current = controller;
+    const timeoutId = window.setTimeout(() => {
+      controller.abort();
+    }, REQUEST_TIMEOUT_MS);
 
     const userMsg: ChatMessage = {
       id: `u-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
@@ -86,6 +102,7 @@ export function AgentChat({
         headers: {
           "Content-Type": "application/json",
         },
+        signal: controller.signal,
         body: JSON.stringify({
           agent: agentId,
           messages: payloadMessages,
@@ -96,6 +113,8 @@ export function AgentChat({
         reply?: string;
         error?: string;
       };
+
+      if (controller.signal.aborted) return;
 
       if (!response.ok) {
         throw new Error(data.error || `Error HTTP ${response.status}`);
@@ -115,12 +134,25 @@ export function AgentChat({
       setMessages((prev) => [...prev, assistantMsg]);
       setStatus("ready");
     } catch (err) {
+      if (controller.signal.aborted) {
+        setStatus("error");
+        setErrorMessage(
+          "La consulta ha tardado demasiado y se ha cancelado. Vuelve a intentarlo.",
+        );
+        return;
+      }
+
       setStatus("error");
       setErrorMessage(
         err instanceof Error && err.message
           ? err.message
           : "No se ha podido contactar con el agente. Vuelve a intentarlo en unos segundos.",
       );
+    } finally {
+      window.clearTimeout(timeoutId);
+      if (abortRef.current === controller) {
+        abortRef.current = null;
+      }
     }
   }
 
