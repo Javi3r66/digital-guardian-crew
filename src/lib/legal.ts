@@ -25,4 +25,7 @@ export const EMERGENCY_PHONES = [
   { label: "Policía Nacional", value: "091" },
   { label: "Guardia Civil", value: "062" },
   { label: "Violencia de género", value: "016" },
+  { label: "Atención a la conducta suicida", value: "024" },
+  { label: "Fundación ANAR (menores)", value: "900 20 20 10" },
+  { label: "INCIBE (ciberseguridad)", value: "017" },
 ];
