@@ -1,5 +1,7 @@
 import { z } from "zod";
-import { supabase } from "@/integrations/supabase/client";
+
+const LEADS_API_URL =
+  "https://rvprevencionapifh552g5o-leads-b2b.functions.fnc.fr-par.scw.cloud";
 
 export const leadSchema = z.object({
   kind: z.enum(["auditoria", "charla"]),
@@ -18,54 +20,49 @@ export const leadSchema = z.object({
   publico: z.string().trim().max(60).optional(),
   mensaje: z.string().trim().max(1000).optional(),
   riesgo: z.number().int().min(0).max(100).optional(),
-
   respuestas: z.record(z.string(), z.number()).optional(),
-  consentimiento: z.literal(true, { message: "Debes aceptar la cláusula de tratamiento de datos" }),
+  consentimiento: z.literal(true, {
+    message: "Debes aceptar la cláusula de tratamiento de datos",
+  }),
 });
 
 export type LeadInput = z.infer<typeof leadSchema>;
 
 export async function submitLead(input: LeadInput) {
   const data = leadSchema.parse(input);
-  const { error } = await supabase.from("b2b_leads").insert({
-    kind: data.kind,
-    centro: data.centro,
-    contacto: data.contacto,
-    cargo: data.cargo ?? null,
-    telefono: data.telefono ?? null,
-    email: data.email,
-    num_alumnos: data.num_alumnos ?? null,
-    publico: data.publico ?? null,
-    mensaje: data.mensaje ?? null,
-    riesgo: data.riesgo ?? null,
-    respuestas: data.respuestas ?? null,
-    consentimiento: data.consentimiento,
-  });
-  if (error) throw new Error(error.message);
 
-  // Aviso por correo. No bloquea el envío del formulario.
+  const detalles: string[] = [];
+  if (data.cargo) detalles.push(`Cargo: ${data.cargo}`);
+  if (data.num_alumnos) detalles.push(`Nº de alumnos: ${data.num_alumnos}`);
+  if (data.publico) detalles.push(`Destinatarios: ${data.publico}`);
+  if (data.riesgo !== undefined) detalles.push(`Puntuación orientativa: ${data.riesgo}%`);
+  detalles.push("Consentimiento RGPD/LOPDGDD: aceptado");
+  if (data.mensaje) detalles.push(`Mensaje: ${data.mensaje}`);
+
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), 15000);
+
   try {
-    await fetch("https://gsjgylomutnburmrzmmd.supabase.co/functions/v1/notify-lead", {
+    const res = await fetch(LEADS_API_URL, {
       method: "POST",
+      signal: controller.signal,
       headers: {
-        apikey: import.meta.env.VITE_SUPABASE_ANON_KEY,
-        Authorization: `Bearer ${import.meta.env.VITE_SUPABASE_ANON_KEY}`,
         "Content-Type": "application/json",
       },
       body: JSON.stringify({
-        kind: data.kind,
-        centro: data.centro,
-        contacto: data.contacto,
-        cargo: data.cargo,
-        telefono: data.telefono,
-        email: data.email,
-        num_alumnos: data.num_alumnos,
-        publico: data.publico,
-        mensaje: data.mensaje,
-        riesgo: data.riesgo,
+        organizacion: data.centro,
+        contacto_nombre: data.contacto,
+        contacto_email: data.email,
+        telefono: data.telefono ?? "",
+        origen: data.kind,
+        mensaje: detalles.join("\n"),
       }),
     });
-  } catch (e) {
-    console.error("[submitLead] notificación fallida", e);
+
+    if (!res.ok) {
+      throw new Error("No se pudo enviar la solicitud. Inténtalo de nuevo en unos segundos.");
+    }
+  } finally {
+    clearTimeout(timeoutId);
   }
 }
