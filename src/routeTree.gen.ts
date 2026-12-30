@@ -17,7 +17,6 @@ import { Route as ContactoRouteImport } from './routes/contacto'
 import { Route as ServiciosRouteImport } from './routes/servicios'
 import { Route as SobreNosotrosRouteImport } from './routes/sobre-nosotros'
 import { Route as TestRouteImport } from './routes/test'
-import { Route as apiNotifyLeadRouteImport } from './routes/ api/notify-lead'
 import { Route as LegalCookiesRouteImport } from './routes/legal/cookies'
 import { Route as LegalLopiviRouteImport } from './routes/legal/lopivi'
 import { Route as LegalPrivacidadRouteImport } from './routes/legal/privacidad'
@@ -63,11 +62,6 @@ const TestRoute = TestRouteImport.update({
   path: '/test',
   getParentRoute: () => rootRouteImport,
 } as any)
-const apiNotifyLeadRoute = apiNotifyLeadRouteImport.update({
-  id: '/ api/notify-lead',
-  path: '/ api/notify-lead',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const LegalCookiesRoute = LegalCookiesRouteImport.update({
   id: '/legal/cookies',
   path: '/legal/cookies',
@@ -98,7 +92,6 @@ export interface FileRoutesByFullPath {
   '/servicios': typeof ServiciosRoute
   '/sobre-nosotros': typeof SobreNosotrosRoute
   '/test': typeof TestRoute
-  '/ api/notify-lead': typeof apiNotifyLeadRoute
   '/legal/cookies': typeof LegalCookiesRoute
   '/legal/lopivi': typeof LegalLopiviRoute
   '/legal/privacidad': typeof LegalPrivacidadRoute
@@ -113,7 +106,6 @@ export interface FileRoutesByTo {
   '/servicios': typeof ServiciosRoute
   '/sobre-nosotros': typeof SobreNosotrosRoute
   '/test': typeof TestRoute
-  '/ api/notify-lead': typeof apiNotifyLeadRoute
   '/legal/cookies': typeof LegalCookiesRoute
   '/legal/lopivi': typeof LegalLopiviRoute
   '/legal/privacidad': typeof LegalPrivacidadRoute
@@ -129,7 +121,6 @@ export interface FileRoutesById {
   '/servicios': typeof ServiciosRoute
   '/sobre-nosotros': typeof SobreNosotrosRoute
   '/test': typeof TestRoute
-  '/ api/notify-lead': typeof apiNotifyLeadRoute
   '/legal/cookies': typeof LegalCookiesRoute
   '/legal/lopivi': typeof LegalLopiviRoute
   '/legal/privacidad': typeof LegalPrivacidadRoute
@@ -146,7 +137,6 @@ export interface FileRouteTypes {
     | '/servicios'
     | '/sobre-nosotros'
     | '/test'
-    | '/ api/notify-lead'
     | '/legal/cookies'
     | '/legal/lopivi'
     | '/legal/privacidad'
@@ -161,7 +151,6 @@ export interface FileRouteTypes {
     | '/servicios'
     | '/sobre-nosotros'
     | '/test'
-    | '/ api/notify-lead'
     | '/legal/cookies'
     | '/legal/lopivi'
     | '/legal/privacidad'
@@ -176,7 +165,6 @@ export interface FileRouteTypes {
     | '/servicios'
     | '/sobre-nosotros'
     | '/test'
-    | '/ api/notify-lead'
     | '/legal/cookies'
     | '/legal/lopivi'
     | '/legal/privacidad'
@@ -192,7 +180,6 @@ export interface RootRouteChildren {
   ServiciosRoute: typeof ServiciosRoute
   SobreNosotrosRoute: typeof SobreNosotrosRoute
   TestRoute: typeof TestRoute
-  apiNotifyLeadRoute: typeof apiNotifyLeadRoute
   LegalCookiesRoute: typeof LegalCookiesRoute
   LegalLopiviRoute: typeof LegalLopiviRoute
   LegalPrivacidadRoute: typeof LegalPrivacidadRoute
@@ -257,13 +244,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof TestRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/ api/notify-lead': {
-      id: '/ api/notify-lead'
-      path: '/ api/notify-lead'
-      fullPath: '/ api/notify-lead'
-      preLoaderRoute: typeof apiNotifyLeadRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/legal/cookies': {
       id: '/legal/cookies'
       path: '/legal/cookies'
@@ -304,7 +284,6 @@ const rootRouteChildren: RootRouteChildren = {
   ServiciosRoute: ServiciosRoute,
   SobreNosotrosRoute: SobreNosotrosRoute,
   TestRoute: TestRoute,
-  apiNotifyLeadRoute: apiNotifyLeadRoute,
   LegalCookiesRoute: LegalCookiesRoute,
   LegalLopiviRoute: LegalLopiviRoute,
   LegalPrivacidadRoute: LegalPrivacidadRoute,
