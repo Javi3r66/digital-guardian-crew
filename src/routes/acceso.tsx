@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import {
   ShieldCheck,
   KeyRound,
@@ -19,7 +19,10 @@ import { AGENTS, EMERGENCY_RESOURCES, type AgentId } from "@/lib/agents";
 import { AI_CHAT_BADGE } from "@/lib/legal";
 import { cn } from "@/lib/utils";
 import { haptic } from "@/lib/native";
-import { supabase } from "@/integrations/supabase/client";
+
+const VALIDAR_CODIGO_URL =
+  "https://rvprevencionapifh552g5o-leads-b2b.functions.fnc.fr-par.scw.cloud";
+const REQUEST_TIMEOUT_MS = 15000;
 
 export const Route = createFileRoute("/acceso")({
   head: () => ({
@@ -71,25 +74,50 @@ function AccesoAnonimo() {
       setErrorCodigo("Introduce el código de tu centro.");
       return false;
     }
-    setValidandoCodigo(true);
-    const { data, error } = await supabase
-      .from("centros")
-      .select("codigo")
-      .eq("codigo", texto)
-      .eq("activo", true)
-      .maybeSingle();
-    setValidandoCodigo(false);
 
-    if (error) {
+    setValidandoCodigo(true);
+    setErrorCodigo(null);
+
+    const controller = new AbortController();
+    const timeoutId = window.setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
+
+    try {
+      const response = await fetch(VALIDAR_CODIGO_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "validar_codigo", codigo: texto }),
+        signal: controller.signal,
+      });
+
+      if (!response.ok) {
+        setErrorCodigo("No se ha podido comprobar el código. Inténtalo de nuevo.");
+        return false;
+      }
+
+      const data = (await response.json()) as {
+        ok?: boolean;
+        activo?: boolean;
+        entidad?: { codigo?: string };
+      };
+
+      if (!data?.ok) {
+        setErrorCodigo("No se ha podido comprobar el código. Inténtalo de nuevo.");
+        return false;
+      }
+      if (!data.activo) {
+        setErrorCodigo("Ese código no corresponde a ningún centro activo.");
+        return false;
+      }
+
+      setCentroCodigo(data.entidad?.codigo || texto);
+      return true;
+    } catch {
       setErrorCodigo("No se ha podido comprobar el código. Inténtalo de nuevo.");
       return false;
+    } finally {
+      window.clearTimeout(timeoutId);
+      setValidandoCodigo(false);
     }
-    if (!data) {
-      setErrorCodigo("Ese código no corresponde a ningún centro activo.");
-      return false;
-    }
-    setCentroCodigo(texto);
-    return true;
   }
 
   function go(next: number) {
