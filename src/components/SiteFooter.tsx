@@ -19,9 +19,9 @@ export function SiteFooter() {
               loading="lazy"
               className="h-20 w-auto object-contain"
             />
-                       <p className="mt-3 text-xs leading-relaxed text-muted-foreground">
+            <p className="mt-3 text-xs leading-relaxed text-muted-foreground">
               Prevención, información y orientación frente al ciberacoso, mediante inteligencia artificial.
-            </p> 
+            </p>
           </div>
 
           <div>
@@ -29,7 +29,7 @@ export function SiteFooter() {
               Servicios
             </p>
             <ul className="mt-3 space-y-2 text-xs text-muted-foreground">
-                          <li>
+              <li>
                 <Link to="/#servicios" className="hover:text-foreground transition-colors">
                   Preservación de evidencia digital
                 </Link>
@@ -48,7 +48,7 @@ export function SiteFooter() {
                 <Link to="/#servicios" className="hover:text-foreground transition-colors">
                   Apoyo emocional
                 </Link>
-              </li> 
+              </li>
             </ul>
           </div>
 
@@ -63,7 +63,7 @@ export function SiteFooter() {
                   {CONTACT_EMAIL}
                 </a>
               </li>
-                           <li className="flex items-center gap-2">
+              <li className="flex items-center gap-2">
                 <Clock className="h-3.5 w-3.5 text-primary shrink-0" />
                 <span>Orientación automatizada disponible 24/7</span>
               </li>
@@ -96,14 +96,14 @@ export function SiteFooter() {
               Ante una emergencia, llama
             </p>
             <div className="flex flex-wrap gap-y-2 gap-x-4 text-xs">
-                         {EMERGENCY_RESOURCES.map((r) => (
+              {EMERGENCY_RESOURCES.map((r) => (
                 <span key={r.label}>
                   {r.label}{" "}
-                  <a href={`tel:${r.value?.replace(/\s/g, "") ?? ''}`} className="font-bold text-foreground hover:underline">
+                  <a href={`tel:${r.value?.replace(/\s/g, "") ?? ""}`} className="font-bold text-foreground hover:underline">
                     {r.value}
                   </a>
                 </span>
-              ))}   
+              ))}
             </div>
           </div>
         </div>
@@ -116,8 +116,29 @@ export function SiteFooter() {
           <LiabilityDisclaimer />
         </div>
 
-        <div className="mt-10 flex flex-col items-center justify-between gap-4 border-t border-border pt-6 text-xs text-muted-foreground sm:flex-row">
-          <p>© {new Date().getFullYear()} Red Violeta Ciberprevención. Todos los derechos reservados.</p>
+        <div className="mt-6 flex flex-wrap items-center justify-center gap-x-4 gap-y-2 border-t border-border pt-6 text-xs text-muted-foreground sm:justify-start">
+          <span className="font-semibold text-foreground">Ecosistema Red Violeta:</span>
+          <a
+            href="https://www.redvioletaciberseguridad.es"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="hover:text-foreground transition-colors underline-offset-4 hover:underline"
+          >
+            Red Violeta Ciberseguridad
+          </a>
+          <span aria-hidden="true">·</span>
+          <a
+            href="https://redvioletaciberscaner.es"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="hover:text-foreground transition-colors underline-offset-4 hover:underline"
+          >
+            Red Violeta Ciberscaner
+          </a>
+        </div>
+
+        <div className="mt-6 flex flex-col items-center justify-between gap-4 border-t border-border pt-6 text-xs text-muted-foreground sm:flex-row">
+          <p>© {new Date().getFullYear()} Red Violeta Ciberprevención · Red Violeta Ciberseguridad SL. Todos los derechos reservados.</p>
           <div className="flex flex-wrap gap-4">
             {LEGAL_LINKS.map((link) => (
               <Link key={link.to} to={link.to} className="hover:text-foreground transition-colors">
